@@ -15,7 +15,15 @@ A Bash installer for macOS and Linux that sets up a shell, terminal, development
 
 Scripts in this repository install packages and rewrite dotfiles. Read [Security and trust](#security-and-trust) before running it, and preview with `--dry-run` first.
 
-> A Homebrew tap (`jinnu92/tap`) is planned but not published yet. Until it exists, use the install methods below.
+**Install with Homebrew** (macOS and Linux):
+
+```bash
+brew install jinnu92/tap/hackers-terminal-setup
+hackers-terminal-setup --dry-run --all    # preview, changes nothing
+hackers-terminal-setup                    # interactive menu
+```
+
+Other ways to install are under [Quick start](#quick-start).
 
 ---
 
@@ -53,6 +61,21 @@ xdg-open terminal_preview.html    # Linux
 ---
 
 ## Quick start
+
+### Homebrew
+
+```bash
+brew install jinnu92/tap/hackers-terminal-setup
+```
+
+This installs only the launcher, as the command `hackers-terminal-setup`, from the latest [release](https://github.com/jinnu92/Hackers-terminal-setup/releases/latest). Nothing else changes until you run it. It takes the same flags as `./ter.sh` in the examples below:
+
+```bash
+hackers-terminal-setup --list             # show components and their flags
+hackers-terminal-setup --dry-run --all    # preview everything, change nothing
+hackers-terminal-setup                    # interactive menu
+brew upgrade hackers-terminal-setup       # get a newer release later
+```
 
 ### One-line install
 
