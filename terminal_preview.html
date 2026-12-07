@@ -599,6 +599,52 @@
       overflow-x: auto;
       white-space: nowrap;
     }
+    .method-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .method-pill {
+      font: inherit;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .method-pill:hover { color: #cdd6f4; border-color: var(--accent-blue); }
+    .method-pill.active {
+      color: #111;
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+    }
+    .quick-install {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #161b22;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    .quick-install .qi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .quick-install .qi-note { font-size: 0.75rem; color: var(--text-muted); flex-basis: 100%; }
+    @media (max-width: 640px) {
+      .quick-install .qi-label { flex-basis: 100%; }
+    }
     .copy-btn {
       background: var(--accent-blue);
       color: #111;
@@ -740,6 +786,13 @@
 
       <!-- VIEW 0: Tactical Welcome Cockpit -->
       <section id="view-welcome-cockpit" class="view-pane active">
+        <div class="quick-install">
+          <span class="qi-label">🍺 Install with Homebrew</span>
+          <div class="export-cmd">brew install jinnu92/tap/hackers-terminal-setup</div>
+          <button class="pill-btn" id="brew-chip" onclick="copyBrewCmd()" title="Copy the Homebrew install command">📋 Copy</button>
+          <span class="qi-note">Installs only the launcher (<code>hackers-terminal-setup</code> and <code>hts</code>); nothing else changes until you run it. Pick components and get the full command under <a href="#export" onclick="switchTab('matrix')" style="color:var(--accent-blue);">Generate Install Command</a>.</span>
+        </div>
+
         <div class="hero-banner">
           <div class="hero-info">
             <h2>🚀 Tactical Welcome Cockpit</h2>
@@ -1421,11 +1474,17 @@ Alacritty  yes    if packaged  yes     yes     yes
                 <span>Unattended mode (<code>-y</code>, no prompts)</span>
               </label>
             </div>
-            <div class="export-cmd" id="clone-command" style="color:var(--text-muted);">git clone https://github.com/jinnu92/Hackers-terminal-setup.git &amp;&amp; cd Hackers-terminal-setup</div>
-            <div class="export-cmd" id="install-command">./ter.sh -y</div>
-            <span style="font-size:0.72rem; color:var(--text-muted);"><em>Tip: tick "Preview only" first. <code>--dry-run</code> lists what would be installed and written and changes nothing. <code>-y</code> skips the installer's own prompts; package managers may still ask for your sudo password. Undo later with <code>./ter.sh --uninstall</code> or <code>--restore</code> (see Lifecycle Commands).</em></span>
+            <div class="method-row" role="group" aria-label="Install method">
+              <span>Install with:</span>
+              <button type="button" class="method-pill active" data-method="brew" aria-pressed="true" onclick="setInstallMethod('brew')">🍺 Homebrew</button>
+              <button type="button" class="method-pill" data-method="curl" aria-pressed="false" onclick="setInstallMethod('curl')">curl one-liner</button>
+              <button type="button" class="method-pill" data-method="clone" aria-pressed="false" onclick="setInstallMethod('clone')">git clone</button>
+            </div>
+            <div class="export-cmd" id="setup-command" style="color:var(--text-muted);">brew install jinnu92/tap/hackers-terminal-setup</div>
+            <div class="export-cmd" id="install-command">hackers-terminal-setup -y --all</div>
+            <span style="font-size:0.72rem; color:var(--text-muted);"><em>Tip: tick "Preview only" first. <code>--dry-run</code> lists what would be installed and written and changes nothing. <code>-y</code> skips the installer's own prompts; package managers may still ask for your sudo password. Undo later with <code id="undo-command">hts uninstall</code> or <code id="restore-command">hts restore</code> (see Lifecycle Commands).</em></span>
           </div>
-          <button class="copy-btn" onclick="copyInstallCmd()" title="Copies the clone step and install command together">📋 Copy Command</button>
+          <button class="copy-btn" onclick="copyInstallCmd()" title="Copies the setup step and install command together">📋 Copy Command</button>
         </div>
       </section>
 
@@ -1530,7 +1589,7 @@ Hackers-terminal-setup/
           <div class="terminal-body" id="lifecycle-sim-body">
 <span class="c-purple c-bold">╭─</span> <span class="p-seg p-dir">📁 ~/Hackers-terminal-setup</span>
 <span class="c-purple c-bold">╰─</span><span class="p-arrow">❯</span> <span class="p-cmd">./ter.sh --dry-run --core --mcp</span>
-<span class="c-cyan c-bold">Hackers Terminal Setup 2.1.0 — DRY RUN</span>
+<span class="c-cyan c-bold">Hackers Terminal Setup 2.1.2 — DRY RUN</span>
 <span class="c-muted">Nothing will be installed, written or changed.</span>
 
   <span class="c-bold">Core terminal</span> (--core)
@@ -1877,12 +1936,46 @@ Hackers-terminal-setup/
       updateCommand();
     }
 
+    // How the generated command starts, per install method. "setup" is the step
+    // that gets the installer onto the machine (none for the curl one-liner).
+    const RAW_TER_SH = 'https://raw.githubusercontent.com/jinnu92/Hackers-terminal-setup/main/ter.sh';
+    const INSTALL_METHODS = {
+      brew:  { setup: 'brew install jinnu92/tap/hackers-terminal-setup',
+               run: 'hackers-terminal-setup', undo: 'hts uninstall', restore: 'hts restore' },
+      curl:  { setup: '',
+               run: 'curl -fsSL ' + RAW_TER_SH + ' | bash -s --', undo: 'hts uninstall', restore: 'hts restore' },
+      clone: { setup: 'git clone https://github.com/jinnu92/Hackers-terminal-setup.git && cd Hackers-terminal-setup',
+               run: './ter.sh', undo: './ter.sh --uninstall', restore: './ter.sh --restore' }
+    };
+    let installMethod = 'brew';
+
+    function setInstallMethod(method) {
+      if (!INSTALL_METHODS[method]) return;
+      installMethod = method;
+      document.querySelectorAll('.method-pill').forEach(btn => {
+        const active = btn.dataset.method === method;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      updateCommand();
+    }
+
+    function copyBrewCmd() {
+      const btn = document.getElementById('brew-chip');
+      navigator.clipboard.writeText(INSTALL_METHODS.brew.setup).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      });
+    }
+
     function updateCommand() {
       const el = id => document.getElementById(id);
       const on = id => !!(el(id) && el(id).checked);
       const unattended = on('chk-unattended');
       const dryRun = on('chk-dryrun');
-      const parts = ['./ter.sh'];
+      const m = INSTALL_METHODS[installMethod];
+      const parts = [m.run];
       if (dryRun) parts.push('--dry-run');
       if (unattended) parts.push('-y');
 
@@ -1906,9 +1999,15 @@ Hackers-terminal-setup/
         if (on('chk-recon')) parts.push('--bugbounty', '--pentest');
       }
 
+      const setupEl = el('setup-command');
+      setupEl.textContent = m.setup;
+      setupEl.style.display = m.setup ? '' : 'none';
+      el('undo-command').textContent = m.undo;
+      el('restore-command').textContent = m.restore;
+
       const cmdEl = el('install-command');
       // a bare "-y" means "install everything", so an empty selection must not emit a command
-      cmdEl.textContent = parts.some(p => p.startsWith('--') && p !== '--dry-run')
+      cmdEl.textContent = parts.slice(1).some(p => p.startsWith('--') && p !== '--dry-run')
         ? parts.join(' ')
         : '# Select at least one component above';
     }
@@ -1916,7 +2015,8 @@ Hackers-terminal-setup/
     function copyInstallCmd() {
       const installText = document.getElementById('install-command').textContent;
       if (installText.startsWith('#')) return;
-      const cmdText = document.getElementById('clone-command').textContent + ' && ' + installText;
+      const setupText = INSTALL_METHODS[installMethod].setup;
+      const cmdText = setupText ? setupText + ' && ' + installText : installText;
       navigator.clipboard.writeText(cmdText).then(() => {
         const btn = document.querySelector('.copy-btn');
         const orig = btn.textContent;
@@ -2011,7 +2111,7 @@ Total: 2 (CRITICAL: 1, HIGH: 1)
         body.innerHTML += `\n<span class="c-purple c-bold">╭─</span> <span class="p-seg p-dir">📁 ~/workspace/api</span>
 <span class="c-purple c-bold">╰─</span><span class="p-arrow">❯</span> <span class="p-cmd">doctor</span>
 <span class="c-cyan c-bold">  SECURITY TERMINAL ENVIRONMENT AUDIT</span>
-<span class="c-muted">  v2.1.0  Darwin arm64   [✓] ok  [✗] missing  [-] not installed  [~] n/a</span>
+<span class="c-muted">  v2.1.2  Darwin arm64   [✓] ok  [✗] missing  [-] not installed  [~] n/a</span>
 
 <span class="c-yellow c-bold">  Core terminal</span>        <span class="c-cyan">installed</span>  <span class="c-muted">9 ok, 0 missing, 1 optional, 0 n/a</span>
   <span class="c-green">[✓]</span> Zsh 5.9            <span class="c-green">[✓]</span> Oh My Zsh
@@ -2100,7 +2200,7 @@ Total: 2 (CRITICAL: 1, HIGH: 1)
       const body = document.getElementById('lifecycle-sim-body');
       const prompt = (cmd) => `\n<span class="c-purple c-bold">╭─</span> <span class="p-seg p-dir">📁 ~/Hackers-terminal-setup</span>\n<span class="c-purple c-bold">╰─</span><span class="p-arrow">❯</span> <span class="p-cmd">${cmd}</span>\n`;
       if (action === 'dry-run') {
-        body.innerHTML += prompt('./ter.sh --dry-run --all') + `<span class="c-cyan c-bold">Hackers Terminal Setup 2.1.0 — DRY RUN</span>
+        body.innerHTML += prompt('./ter.sh --dry-run --all') + `<span class="c-cyan c-bold">Hackers Terminal Setup 2.1.2 — DRY RUN</span>
 <span class="c-muted">Nothing will be installed, written or changed.</span>
   <span class="c-bold">Base preflight</span> (runs before any real install)
     checks the package manager and free disk space; backs up ~/.zshrc
@@ -2148,8 +2248,8 @@ Restore these 4 file(s)? Current files are backed up first. [y/N]`;
 Proceed with the uninstall described above? [y/N]`;
       } else if (action === 'update') {
         body.innerHTML += prompt('./ter.sh --update') + `<span class="c-cyan c-bold">━━━ Update ━━━</span>
-<span class="c-cyan">[*]</span> Installed version: 2.1.0
-<span class="c-green">[✓]</span> Up to date (latest release: v2.1.0)
+<span class="c-cyan">[*]</span> Installed version: 2.1.2
+<span class="c-green">[✓]</span> Up to date (latest release: v2.1.2)
 <span class="c-muted">Then runs brew upgrade / npm -g update / pipx upgrade for recorded tools;
 Go tools are re-installed at @latest. apt/dnf/pacman tools are left to your package manager.</span>
 <span class="c-muted">(illustrative)</span>`;
