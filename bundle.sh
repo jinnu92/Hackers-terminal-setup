@@ -144,6 +144,10 @@ hts_help() {
       echo "  --update             Check for a newer release; upgrade manifest-recorded tools"
       echo "  Works piped too:     curl -fsSL <url>/ter.sh | bash -s -- --status"
       echo ""
+      echo "Settings and shortcuts (the hts command; with Homebrew it is available straight away):"
+      echo "  hts config [key value]   Show or change welcome screen and prompt settings"
+      echo "  hts doctor | status | update | uninstall | restore | list | version | help"
+      echo ""
       echo "Unknown options are an error: nothing runs until the whole selection is valid."
       echo "Each component runs independently; a results summary and log"
       echo "(~/.local/state/hts/install.log) are produced, and the exit code is non-zero"
@@ -162,6 +166,13 @@ hts_help() {
 }
 
 _hts_main() {
+  # `hts` subcommands (config, doctor, status, ...): same behaviour as the installed
+  # ~/.local/bin/hts, available before any install has created it.
+  if declare -F hts_cli_run >/dev/null && hts_cli_is_subcommand "$(basename "${0:-}")" "${1:-}"; then
+    hts_cli_run "$@"
+    exit $?
+  fi
+
   # Informational flags win over everything else and touch nothing.
   local _a
   for _a in "$@"; do

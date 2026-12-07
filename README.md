@@ -68,12 +68,14 @@ xdg-open terminal_preview.html    # Linux
 brew install jinnu92/tap/hackers-terminal-setup
 ```
 
-This installs only the launcher, as the command `hackers-terminal-setup`, from the latest [release](https://github.com/jinnu92/Hackers-terminal-setup/releases/latest). Nothing else changes until you run it. It takes the same flags as `./ter.sh` in the examples below:
+This installs only the launcher, as the command `hackers-terminal-setup` and its short name `hts`, from the latest [release](https://github.com/jinnu92/Hackers-terminal-setup/releases/latest). Nothing else changes until you run it. `hackers-terminal-setup` takes the same flags as `./ter.sh` in the examples below, and `hts` takes the subcommands described under [Customising your terminal](#customising-your-terminal):
 
 ```bash
 hackers-terminal-setup --list             # show components and their flags
 hackers-terminal-setup --dry-run --all    # preview everything, change nothing
 hackers-terminal-setup                    # interactive menu
+hts doctor                                # audit this machine (read-only)
+hts help                                  # all hts subcommands
 brew upgrade hackers-terminal-setup       # get a newer release later
 ```
 
@@ -138,7 +140,7 @@ Other options: `-y/--yes` (no prompts), `-a/--all`, `-n/--dry-run`, `-d/--doctor
 ```bash
 ./ter.sh --list              # the numbered component table
 ./ter.sh --dry-run --core --mcp
-./ter.sh --version           # Hackers Terminal Setup 2.1.1
+./ter.sh --version           # Hackers Terminal Setup 2.1.2
 ```
 
 `--dry-run` prints, per component, what it would install and which files it would write. It writes nothing, creates nothing and runs no package manager.

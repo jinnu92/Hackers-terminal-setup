@@ -4,6 +4,8 @@
 #    ~/.config/hts/config            user settings (never overwritten, never tracked)
 #    ~/.local/bin/hts                the command (bash 3.2 compatible)
 #    ~/.local/share/hts/ter.sh       installer copy that `hts doctor|update|...` runs
+#  The same command also runs straight from the installer (hts_cli_run), so it works
+#  before any install: `ter.sh config`, or the `hts` link the Homebrew formula makes.
 # =============================================================================
 
 HTS_SETTING_KEYS="welcome welcome_ip tips prompt"
@@ -136,10 +138,7 @@ install_hts_cli() {
   local bin="$HOME/.local/bin/hts" body defprompt rc=0
   hts_settings_init || rc=1
   mkdir -p "$HOME/.local/bin" || return 1
-  defprompt="$(_hts_prompt_choice)"
-  body="$(_hts_cli_body)"
-  body="${body//@@VERSION@@/$HTS_VERSION}"
-  body="${body//@@DEFPROMPT@@/$defprompt}"
+  body="$(_hts_cli_render)"
   backup_file "$bin"
   if printf '%s\n' "$body" > "$bin.part.$$" && chmod 755 "$bin.part.$$" && mv -f "$bin.part.$$" "$bin"; then
     hts_track_file "$bin"
@@ -149,6 +148,44 @@ install_hts_cli() {
   fi
   _hts_cli_install_copy || true
   return $rc
+}
+
+# _hts_cli_render — print the `hts` command with version and default prompt filled in
+_hts_cli_render() {
+  local body defprompt
+  defprompt="$(_hts_prompt_choice)"
+  body="$(_hts_cli_body)"
+  body="${body//@@VERSION@@/$HTS_VERSION}"
+  body="${body//@@DEFPROMPT@@/$defprompt}"
+  printf '%s\n' "$body"
+}
+
+# hts_cli_is_subcommand <program name> [first argument] — true when this run should
+# act as the `hts` command instead of the installer: the first argument is an hts
+# subcommand, or the script was started under the name `hts` (the Homebrew formula
+# links one) and the first argument is not an installer option.
+hts_cli_is_subcommand() {
+  case "${2:-}" in
+    config|doctor|status|update|uninstall|restore|list|version|dry-run) return 0 ;;
+  esac
+  [[ "$1" == "hts" ]] || return 1
+  # Options always go to the installer: the hts command itself re-runs this script
+  # with --version, --doctor and so on, which must not come back here.
+  case "${2:-}" in
+    -*) return 1 ;;
+  esac
+  return 0
+}
+
+# hts_cli_run [args] — run the `hts` command from this script, without the copy an
+# install puts in ~/.local/bin. Its installer subcommands run this same script when
+# it is a file on disk. Runs in a subshell: the command defines its own helpers and
+# calls exit.
+hts_cli_run() {
+  local body src
+  body="$(_hts_cli_render)"
+  if src="$(_hts_cli_script_source)"; then export HTS_TER_SH="$src"; fi
+  ( set +e; eval "$body" )
 }
 
 _hts_cli_body() {

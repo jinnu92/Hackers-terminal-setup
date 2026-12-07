@@ -181,3 +181,71 @@ DRV
       || { echo "invalid JSON for: $args" >&2; head -c 500 "$TEST_ROOT/doctor.out" >&2; return 1; }
   done
 }
+
+# ─── hts subcommands straight from the installer (Homebrew links it as `hts`) ──
+# Copy the bundled script under another name, outside the repo, as Homebrew does.
+install_as() {
+  mkdir -p "$TEST_ROOT/bin"
+  cp "$REPO_ROOT/ter.sh" "$TEST_ROOT/bin/$1"
+  chmod +x "$TEST_ROOT/bin/$1"
+}
+
+@test "started as hts with no arguments prints the hts usage and touches nothing" {
+  install_as hackers-terminal-setup
+  ln -s hackers-terminal-setup "$TEST_ROOT/bin/hts"
+  run "$TEST_BASH" "$TEST_ROOT/bin/hts" < /dev/null
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Usage: hts <command>"* ]]
+  assert_no_stub_calls
+  assert_home_untouched
+}
+
+@test "started as hts: version and list run this same script, with no installed copy" {
+  install_as hackers-terminal-setup
+  ln -s hackers-terminal-setup "$TEST_ROOT/bin/hts"
+  export HTS_TER_SH="$TEST_ROOT/does-not-exist/ter.sh"
+  run "$TEST_BASH" "$TEST_ROOT/bin/hts" version < /dev/null
+  [ "$status" -eq 0 ]
+  [[ "$output" == "Hackers Terminal Setup "* ]]
+  run "$TEST_BASH" "$TEST_ROOT/bin/hts" list < /dev/null
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"--shell-tools"* ]]
+  assert_home_untouched
+}
+
+@test "started as hts: config shows defaults without writing, and sets a value" {
+  install_as hts
+  run "$TEST_BASH" "$TEST_ROOT/bin/hts" config < /dev/null
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"welcome"*"= full"* ]]
+  [ ! -e "$XDG_CONFIG_HOME/hts/config" ]
+  run "$TEST_BASH" "$TEST_ROOT/bin/hts" config welcome compact < /dev/null
+  [ "$status" -eq 0 ]
+  grep -qx 'welcome=compact' "$XDG_CONFIG_HOME/hts/config"
+  run "$TEST_BASH" "$TEST_ROOT/bin/hts" config welcome sideways < /dev/null
+  [ "$status" -eq 2 ]
+}
+
+@test "started as hts: unknown subcommand exits 2, installer options still work" {
+  install_as hts
+  run "$TEST_BASH" "$TEST_ROOT/bin/hts" frobnicate < /dev/null
+  [ "$status" -eq 2 ]
+  [[ "$output" == *"unknown command"* ]]
+  run "$TEST_BASH" "$TEST_ROOT/bin/hts" --dry-run --fonts < /dev/null
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Dry run complete"* ]]
+  assert_no_stub_calls
+}
+
+@test "hts subcommands work under the installer's own name and piped on stdin" {
+  install_as hackers-terminal-setup
+  run "$TEST_BASH" "$TEST_ROOT/bin/hackers-terminal-setup" config < /dev/null
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Settings file:"* ]]
+  run "$TEST_BASH" -s -- config < "$REPO_ROOT/ter.sh"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"Settings file:"* ]]
+  # no arguments under the installer's name is still the installer, not hts usage
+  run "$TEST_BASH" "$TEST_ROOT/bin/hackers-terminal-setup" --version < /dev/null
+  [[ "$output" == "Hackers Terminal Setup "* ]]
+}
