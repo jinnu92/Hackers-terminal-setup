@@ -135,6 +135,13 @@ Other options: `-y/--yes` (no prompts), `-a/--all`, `-n/--dry-run`, `-d/--doctor
 
 ## What is new in 2.1
 
+### Added in 2.1.2
+
+- **Homebrew install.** `brew install jinnu92/tap/hackers-terminal-setup` installs the launcher. See [Quick start](#quick-start).
+- **`hts` works before any install.** The `hts` command used to exist only after an install run had written `~/.local/bin/hts`. The installer now acts as `hts` when it is started under that name, and the Homebrew formula links it, so `hts help`, `hts doctor` and `hts config` work straight after `brew install`. The same subcommands (`config`, `doctor`, `status`, `update`, `uninstall`, `restore`, `list`, `version`, `dry-run`) also work as `./ter.sh <subcommand>`.
+- **Pinned versions brought up to date**, with their SHA-256 digests: ligolo-ng 0.9.3, Caido CLI 0.60.0, httpx 1.13.0, katana 1.9.0, dalfox 2.13.1, Trivy 0.77.0, lazygit 0.67.0, kube-bench 0.17.0, and the MCP servers filesystem 2.4.2, memory 2.2.3, fetch 2026.12.5, github-mcp-server 2.3.0 and inspector 2.18.0.
+- **Preview page.** The profile builder on the [live preview](#live-preview) can produce its command for Homebrew, the curl one-liner or a clone.
+
 ### Preview, list, version
 
 ```bash
