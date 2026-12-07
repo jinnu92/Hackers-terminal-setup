@@ -4,19 +4,19 @@
 # =============================================================================
 
 # ─── Pinned MCP server versions (bump deliberately; nothing floats to latest) ─
-# Verified against the registries on 2026-11-22.
-MCP_FILESYSTEM_VERSION="2.4.0"     # npm  @modelcontextprotocol/server-filesystem (maintained)
-MCP_MEMORY_VERSION="2.2.1"         # npm  @modelcontextprotocol/server-memory     (maintained)
+# Verified against the registries on 2026-12-07.
+MCP_FILESYSTEM_VERSION="2.4.2"     # npm  @modelcontextprotocol/server-filesystem (maintained)
+MCP_MEMORY_VERSION="2.2.3"         # npm  @modelcontextprotocol/server-memory     (maintained)
 MCP_BRAVE_VERSION="2.2.0"          # npm  @brave/brave-search-mcp-server (replaces deprecated @modelcontextprotocol/server-brave-search)
-MCP_FETCH_VERSION="2026.11.18"     # PyPI mcp-server-fetch, run via uvx (npm "@modelcontextprotocol/server-fetch" does not exist)
-MCP_GITHUB_VERSION="2.2.0"         # github-mcp-server release binary (replaces archived @modelcontextprotocol/server-github)
-MCP_INSPECTOR_VERSION="2.16.0"     # npm  @modelcontextprotocol/inspector
+MCP_FETCH_VERSION="2026.12.5"      # PyPI mcp-server-fetch, run via uvx (npm "@modelcontextprotocol/server-fetch" does not exist)
+MCP_GITHUB_VERSION="2.3.0"         # github-mcp-server release binary (replaces archived @modelcontextprotocol/server-github)
+MCP_INSPECTOR_VERSION="2.18.0"     # npm  @modelcontextprotocol/inspector
 
-# SHA-256 of the github-mcp-server v2.2.0 release tarballs (from the release checksums file)
-MCP_GITHUB_SHA_DARWIN_ARM64="5e46b05b87989d23267f0a69ee60a3acd1de51a72512ee5fcc2786ca60c54a6a"
-MCP_GITHUB_SHA_DARWIN_X86_64="a42e667b99915cf368b92aa419fd2f753549ea7133cb3572a3e7f3e2d4a8675b"
-MCP_GITHUB_SHA_LINUX_ARM64="d21e4fca8603b59d99380f1c332aaea36d73033d52b389867adf2124ee150983"
-MCP_GITHUB_SHA_LINUX_X86_64="157c5664b273e5070126d414f88cbab765630acde588f75dafdf9998c2235c51"
+# SHA-256 of the github-mcp-server v2.3.0 release tarballs (from the release checksums file)
+MCP_GITHUB_SHA_DARWIN_ARM64="dbe8322b27ab50af8e378e0ceebabb98512ac481e498bd5d239d95a8c2a8a93e"
+MCP_GITHUB_SHA_DARWIN_X86_64="38acb7d9794fde8e0bfe808ac2e6e3c99cd5d8191b7704758da7f9e6a476edf4"
+MCP_GITHUB_SHA_LINUX_ARM64="6f79d97406ab6ac5a19f418f25ad5eca2a739f8d651d3b59595cbb90c0b8b648"
+MCP_GITHUB_SHA_LINUX_X86_64="c420926e6a59bf29b18eb80c36f0f48fafb733c3c008bb1d487c294f4d3c6fd7"
 
 # Filesystem scope. The filesystem server is ONLY ever given ~/workspace and
 # ~/pentest (see _mcp_server_json). $HOME itself or / is never passed to it;
